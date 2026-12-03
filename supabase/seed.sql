@@ -1,0 +1,14 @@
+-- ============================================================================
+-- Development Seed Reference (Local Supabase Only — DO NOT RUN IN PRODUCTION)
+-- ============================================================================
+-- After creating initial Auth users via Supabase Dashboard or Auth Admin API,
+-- map their auth.users UUIDs into public.staff_profiles:
+--
+-- INSERT INTO public.staff_profiles (id, staff_code, full_name, email, role, is_active, location_name)
+-- VALUES
+--   ('<ADMIN_AUTH_UUID>', 'AD-01', 'Campaign Admin', 'admin@dolmen-retail.example', 'admin', true, 'Dolmen Mall Lahore'),
+--   ('<BA01_AUTH_UUID>',  'BA-01', 'Amina R.',       'ba01@dolmen-retail.example',  'ba',    true, 'Dolmen Mall Lahore')
+-- ON CONFLICT (id) DO NOTHING;
+--
+-- Tip: Once the first Admin user is provisioned, additional Brand Ambassadors
+-- can be created directly from /admin/team without SQL or code changes.

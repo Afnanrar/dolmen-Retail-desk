@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Offline | Retail Desk</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #f3f6f5;
+        color: #192d35;
+        font: 14px/1.5 Inter, system-ui, -apple-system, sans-serif;
+        padding: 20px;
+      }
+      .card {
+        max-width: 400px;
+        width: 100%;
+        background: #fff;
+        border: 1px solid #dce5e4;
+        border-radius: 14px;
+        padding: 24px;
+        text-align: center;
+      }
+      .badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 99px;
+        background: #fdf3e7;
+        color: #a9661d;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 8px;
+        letter-spacing: -0.5px;
+      }
+      p {
+        margin: 0 0 18px;
+        color: #64747c;
+        font-size: 13px;
+      }
+      button {
+        width: 100%;
+        min-height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: #006b61;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="badge">No Internet Connection</div>
+      <h1>Retail Desk is offline</h1>
+      <p>
+        Customer registration records are not cached offline for data privacy.
+        Please reconnect to Wi-Fi or mobile data and try again.
+      </p>
+      <button onclick="location.reload()">Retry connection</button>
+    </main>
+  </body>
+</html>
