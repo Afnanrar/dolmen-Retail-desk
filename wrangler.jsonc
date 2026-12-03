@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "dolmen-mall-retail-desk",
+  "name": "dolmen-retail-desk",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-29",
   "compatibility_flags": [
@@ -14,7 +14,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "dolmen-mall-retail-desk"
+      "service": "dolmen-retail-desk"
     }
   ],
   "observability": {

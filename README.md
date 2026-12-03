@@ -71,6 +71,7 @@ rm -f .dev.vars
 
 ### Build & Deployment Settings (Cloudflare Workers Builds / Git Integration)
 - **Git Repository:** `https://github.com/Afnanrar/dolmen-Retail-desk.git` (`main`)
+- **Cloudflare Worker Name:** `dolmen-retail-desk`
 - **Build Command:** `npm run cf:build`
 - **Deploy Command:** `npx opennextjs-cloudflare deploy` *(or `npx wrangler deploy`)*
 - **Root Directory:** `/`
