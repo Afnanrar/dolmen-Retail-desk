@@ -5,7 +5,10 @@ import { isDemoModeEnabled } from '@/config/brand';
 import { demoStore, RepositoryError } from '@/lib/data/demo-store';
 import { repository } from '@/lib/data/repository';
 import { signToken, verifyTokenSignature } from '@/lib/security/crypto';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import {
+  getAuthenticatedSupabaseUser,
+  type SupabaseAuthOptions,
+} from '@/lib/supabase/server';
 import type { StaffProfile, StaffRole } from '@/types/domain';
 
 export const DEMO_SESSION_COOKIE = 'rd_demo_session';
@@ -78,7 +81,9 @@ export async function clearDemoSessionCookie(): Promise<void> {
   });
 }
 
-export async function getCurrentStaff(): Promise<StaffProfile | null> {
+export async function getCurrentStaff(
+  options: SupabaseAuthOptions = {}
+): Promise<StaffProfile | null> {
   if (isDemoModeEnabled()) {
     const cookieStore = await cookies();
     const raw = cookieStore.get(DEMO_SESSION_COOKIE)?.value;
@@ -90,21 +95,25 @@ export async function getCurrentStaff(): Promise<StaffProfile | null> {
     return staff;
   }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-
-  if (error || !user) return null;
+  const { user, authMode } = await getAuthenticatedSupabaseUser(options);
+  if (!user) return null;
 
   const bannedUntil = (user as { banned_until?: string | null }).banned_until;
   if (bannedUntil && new Date(bannedUntil).getTime() > Date.now()) {
     return null;
   }
 
-  const staff = await repository.getStaffById(user.id);
+  const staff = await repository.getStaffById(user.id, {
+    allowBearer: authMode === 'bearer',
+  });
   if (!staff || !staff.isActive) return null;
+  if (authMode === 'bearer' && staff.role !== 'ba') {
+    throw new RepositoryError(
+      'FORBIDDEN',
+      'Mobile app access is restricted to active Brand Ambassador accounts. Administrators must use the web dashboard.',
+      403
+    );
+  }
   return staff;
 }
 
@@ -122,9 +131,10 @@ export async function requireStaffPage(
 }
 
 export async function requireStaffApi(
-  allowedRoles?: StaffRole[]
+  allowedRoles?: StaffRole[],
+  options: SupabaseAuthOptions = {}
 ): Promise<StaffProfile> {
-  const staff = await getCurrentStaff();
+  const staff = await getCurrentStaff(options);
   if (!staff) {
     throw new RepositoryError(
       'UNAUTHORIZED',

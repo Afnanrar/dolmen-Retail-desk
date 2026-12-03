@@ -2,6 +2,7 @@ import 'server-only';
 import { isDemoModeEnabled } from '@/config/brand';
 import { demoStore } from '@/lib/data/demo-store';
 import { supabaseStore } from '@/lib/data/supabase-store';
+import type { SupabaseAuthOptions } from '@/lib/supabase/server';
 import type {
   AdminCsvExportRecord,
   CreateRegistrationParams,
@@ -17,9 +18,12 @@ import type {
 } from '@/types/domain';
 
 export const repository = {
-  async getStaffById(id: string): Promise<StaffProfile | null> {
+  async getStaffById(
+    id: string,
+    authOptions?: SupabaseAuthOptions
+  ): Promise<StaffProfile | null> {
     if (isDemoModeEnabled()) return demoStore.getStaffById(id);
-    return supabaseStore.getStaffById(id);
+    return supabaseStore.getStaffById(id, authOptions);
   },
 
   async listStaff(): Promise<StaffProfile[]> {
@@ -59,32 +63,35 @@ export const repository = {
 
   async createRegistration(
     actor: StaffProfile,
-    params: CreateRegistrationParams
+    params: CreateRegistrationParams,
+    authOptions?: SupabaseAuthOptions
   ): Promise<CreateRegistrationResult> {
     if (isDemoModeEnabled()) {
       return demoStore.createRegistration(actor, params);
     }
-    return supabaseStore.createRegistration(actor, params);
+    return supabaseStore.createRegistration(actor, params, authOptions);
   },
 
   async listRegistrations(
     actor: StaffProfile,
-    filter?: ListRegistrationsFilter
+    filter?: ListRegistrationsFilter,
+    authOptions?: SupabaseAuthOptions
   ): Promise<RegistrationRecord[]> {
     if (isDemoModeEnabled()) {
       return demoStore.listRegistrations(actor, filter);
     }
-    return supabaseStore.listRegistrations(actor, filter);
+    return supabaseStore.listRegistrations(actor, filter, authOptions);
   },
 
   async getRegistrationById(
     actor: StaffProfile,
-    registrationId: string
+    registrationId: string,
+    authOptions?: SupabaseAuthOptions
   ): Promise<RegistrationRecord | null> {
     if (isDemoModeEnabled()) {
       return demoStore.getRegistrationById(actor, registrationId);
     }
-    return supabaseStore.getRegistrationById(actor, registrationId);
+    return supabaseStore.getRegistrationById(actor, registrationId, authOptions);
   },
 
   async revealCnicForAdmin(
@@ -107,9 +114,12 @@ export const repository = {
     return supabaseStore.exportRegistrationsForAdminCsv(actor, filter);
   },
 
-  async getBaDashboard(actor: StaffProfile): Promise<BaDashboardMetrics> {
+  async getBaDashboard(
+    actor: StaffProfile,
+    authOptions?: SupabaseAuthOptions
+  ): Promise<BaDashboardMetrics> {
     if (isDemoModeEnabled()) return demoStore.getBaDashboard(actor);
-    return supabaseStore.getBaDashboard(actor);
+    return supabaseStore.getBaDashboard(actor, authOptions);
   },
 
   async getAdminDashboard(

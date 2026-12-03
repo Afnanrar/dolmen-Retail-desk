@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../../mobile";
+@source not "../../mobile";
 
 :root {
   --navy: #142d36;

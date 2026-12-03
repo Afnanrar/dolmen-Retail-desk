@@ -12,7 +12,11 @@ import {
   hashCnicForLookup,
 } from '@/lib/security/crypto';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import {
+  createSupabaseServerClient,
+  getAuthenticatedSupabaseUser,
+  type SupabaseAuthOptions,
+} from '@/lib/supabase/server';
 import {
   maskCnic,
   normalizeCoupon,
@@ -113,7 +117,8 @@ function mapRegistrationRow(row: DbRegistrationRow): RegistrationRecord {
  */
 async function verifyAuthenticatedSessionActor(
   actor: StaffProfile,
-  allowedRoles: StaffRole[]
+  allowedRoles: StaffRole[],
+  authOptions: SupabaseAuthOptions = {}
 ): Promise<string> {
   if (!actor.isActive) {
     throw new RepositoryError(
@@ -131,17 +136,21 @@ async function verifyAuthenticatedSessionActor(
     );
   }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  const { user, authMode } = await getAuthenticatedSupabaseUser(authOptions);
 
-  if (error || !user) {
+  if (!user) {
     throw new RepositoryError(
       'UNAUTHORIZED',
       'Authentication required. Please sign in again.',
       401
+    );
+  }
+
+  if (authMode === 'bearer' && actor.role !== 'ba') {
+    throw new RepositoryError(
+      'FORBIDDEN',
+      'Mobile app access is restricted to active Brand Ambassador accounts.',
+      403
     );
   }
 
@@ -166,8 +175,11 @@ async function verifyAuthenticatedSessionActor(
 }
 
 export const supabaseStore = {
-  async getStaffById(id: string): Promise<StaffProfile | null> {
-    const supabase = await createSupabaseServerClient();
+  async getStaffById(
+    id: string,
+    authOptions: SupabaseAuthOptions = {}
+  ): Promise<StaffProfile | null> {
+    const supabase = await createSupabaseServerClient(authOptions);
     const { data, error } = await supabase
       .from('staff_profiles')
       .select('*')
@@ -407,14 +419,16 @@ export const supabaseStore = {
 
   async createRegistration(
     actor: StaffProfile,
-    params: CreateRegistrationParams
+    params: CreateRegistrationParams,
+    authOptions: SupabaseAuthOptions = {}
   ): Promise<CreateRegistrationResult> {
     // Server-side identity verification is mandatory before invoking the
     // service_role RPC because auth.uid() is NULL under service_role.
-    const verifiedActorId = await verifyAuthenticatedSessionActor(actor, [
-      'ba',
-      'admin',
-    ]);
+    const verifiedActorId = await verifyAuthenticatedSessionActor(
+      actor,
+      ['ba', 'admin'],
+      authOptions
+    );
     const adminClient = createSupabaseAdminClient();
     const couponNorm = normalizeCoupon(params.couponNo);
     const invoicesNorm = parseAndNormalizeInvoices(params.invoicesInput);
@@ -493,7 +507,11 @@ export const supabaseStore = {
       );
     }
 
-    const fetched = await this.getRegistrationById(actor, row.id as string);
+    const fetched = await this.getRegistrationById(
+      actor,
+      row.id as string,
+      authOptions
+    );
     if (!fetched) {
       throw new RepositoryError(
         'DATABASE_ERROR',
@@ -510,9 +528,10 @@ export const supabaseStore = {
 
   async listRegistrations(
     actor: StaffProfile,
-    filter: ListRegistrationsFilter = {}
+    filter: ListRegistrationsFilter = {},
+    authOptions: SupabaseAuthOptions = {}
   ): Promise<RegistrationRecord[]> {
-    const supabase = await createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient(authOptions);
 
     let query = supabase
       .from('customer_registrations')
@@ -588,9 +607,10 @@ export const supabaseStore = {
 
   async getRegistrationById(
     actor: StaffProfile,
-    registrationId: string
+    registrationId: string,
+    authOptions: SupabaseAuthOptions = {}
   ): Promise<RegistrationRecord | null> {
-    const supabase = await createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient(authOptions);
     let query = supabase
       .from('customer_registrations')
       .select(
@@ -759,9 +779,12 @@ export const supabaseStore = {
     return exportRecords;
   },
 
-  async getBaDashboard(actor: StaffProfile): Promise<BaDashboardMetrics> {
+  async getBaDashboard(
+    actor: StaffProfile,
+    authOptions: SupabaseAuthOptions = {}
+  ): Promise<BaDashboardMetrics> {
     const todayKey = getKarachiDateKey(new Date());
-    const ownAll = await this.listRegistrations(actor);
+    const ownAll = await this.listRegistrations(actor, {}, authOptions);
     const ownToday = ownAll.filter(
       (r) => getKarachiDateKey(r.submittedAt) === todayKey
     );

@@ -3,7 +3,7 @@ import { handleApiError, jsonNoStore } from '@/lib/http';
 
 export async function GET() {
   try {
-    const staff = await getCurrentStaff();
+    const staff = await getCurrentStaff({ allowBearer: true });
     if (!staff) {
       return jsonNoStore({ staff: null }, 401);
     }

@@ -1,0 +1,24 @@
+# Prevent any local build artifacts, environment files, or signing secrets
+# from ever being uploaded to EAS Build or bundled into an Android APK.
+node_modules/
+.expo/
+dist/
+android/
+ios/
+.DS_Store
+
+# Environment files & local secrets
+.env
+.env.*
+!.env.example
+
+# Signing keystores, credentials & build outputs
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.apk
+*.aab
+key.properties
+credentials.json
+google-services.json

@@ -27,6 +27,9 @@ const noStoreHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  outputFileTracingExcludes: {
+    '*': ['./mobile/**', 'mobile/**'],
+  },
   async headers() {
     return [
       {

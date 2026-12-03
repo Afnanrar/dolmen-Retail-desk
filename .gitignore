@@ -32,3 +32,22 @@ npm-debug.log*
 
 # Supabase local temp
 supabase/.temp/
+
+# Native Android / Expo mobile app artifacts & signing secrets (NEVER commit keystores/APKs)
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+mobile/android/app/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/ios/
+mobile/.env
+mobile/.env.local
+mobile/.env.*.local
+mobile/*.apk
+mobile/*.aab
+mobile/*.keystore
+mobile/*.jks
+mobile/key.properties
+mobile/credentials.json
