@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
-const BASE = 'http://127.0.0.1:3000';
+const BASE = process.env.E2E_BASE_URL || 'http://127.0.0.1:3000';
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -1134,8 +1134,11 @@ async function run() {
     assert.ok(revokeRpcErr, 'Authenticated role must NOT be able to execute revoke_staff_sessions');
     stats.phase3SecurityTests += 11;
 
-    // 5d. Verify zero server secrets exist in .next/static browser bundles
-    const staticDir = path.resolve(process.cwd(), '.next/static');
+    // 5d. Verify zero server secrets exist in browser bundles (.next/static and .open-next/assets if present)
+    const bundleDirs = [
+      path.resolve(process.cwd(), '.next/static'),
+      path.resolve(process.cwd(), '.open-next/assets'),
+    ].filter((d) => fs.existsSync(d));
     const secretValues = [
       process.env.SUPABASE_SERVICE_ROLE_KEY,
       process.env.CNIC_ENCRYPTION_KEY,
@@ -1153,7 +1156,7 @@ async function run() {
       }
       return files;
     };
-    const bundleFiles = walk(staticDir);
+    const bundleFiles = bundleDirs.flatMap((d) => walk(d));
     assert.ok(bundleFiles.length > 0, 'Expected compiled static chunks');
     for (const file of bundleFiles) {
       const content = fs.readFileSync(file, 'utf8');

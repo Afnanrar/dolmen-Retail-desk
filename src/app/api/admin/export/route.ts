@@ -34,6 +34,7 @@ export async function GET(request: NextRequest) {
         'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': `attachment; filename="${filename}"`,
         'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+        'CDN-Cache-Control': 'no-store',
         Pragma: 'no-cache',
         Expires: '0',
         'X-Content-Type-Options': 'nosniff',

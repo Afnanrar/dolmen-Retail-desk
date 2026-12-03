@@ -1,4 +1,9 @@
 import type { NextConfig } from 'next';
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
+
+if (process.env.NODE_ENV === 'development') {
+  initOpenNextCloudflareForDev();
+}
 
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -8,6 +13,15 @@ const securityHeaders = [
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
   },
+];
+
+const noStoreHeaders = [
+  {
+    key: 'Cache-Control',
+    value: 'no-store, no-cache, must-revalidate, private',
+  },
+  { key: 'CDN-Cache-Control', value: 'no-store' },
+  { key: 'Pragma', value: 'no-cache' },
 ];
 
 const nextConfig: NextConfig = {
@@ -20,14 +34,16 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: '/',
+        headers: [...securityHeaders, ...noStoreHeaders],
+      },
+      {
+        source: '/(ba|admin|login)(.*)',
+        headers: [...securityHeaders, ...noStoreHeaders],
+      },
+      {
         source: '/api/(.*)',
-        headers: [
-          ...securityHeaders,
-          {
-            key: 'Cache-Control',
-            value: 'no-store, no-cache, must-revalidate, private',
-          },
-        ],
+        headers: [...securityHeaders, ...noStoreHeaders],
       },
       {
         source: '/sw.js',

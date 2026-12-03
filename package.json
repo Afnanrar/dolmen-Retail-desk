@@ -12,14 +12,21 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:validate": "node scripts/validate-migrations.mjs",
-    "admin:set-password": "node scripts/set-admin-password.mjs"
+    "admin:set-password": "node scripts/set-admin-password.mjs",
+    "cf:build": "opennextjs-cloudflare build && node scripts/sanitize-open-next-env.mjs",
+    "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
+    "cf:preview:serve": "opennextjs-cloudflare preview",
+    "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
+    "cf:dry-run": "wrangler deploy --dry-run",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",
+    "@opennextjs/cloudflare": "^1.20.19",
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.49.4",
     "lucide-react": "^0.511.0",
-    "next": "^15.3.2",
+    "next": "^15.5.29",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-hook-form": "^7.56.4",
@@ -35,6 +42,12 @@
     "eslint-config-next": "^15.3.2",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3",
-    "vitest": "^3.1.4"
+    "vitest": "^3.1.4",
+    "wrangler": "^4.170.0"
+  },
+  "overrides": {
+    "postcss": ">=8.5.34",
+    "terser": ">=5.51.4",
+    "ws": ">=8.23.1"
   }
 }

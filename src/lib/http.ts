@@ -8,6 +8,8 @@ export function jsonNoStore(data: unknown, status = 200): NextResponse {
     status,
     headers: {
       'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+      'CDN-Cache-Control': 'no-store',
+      Pragma: 'no-cache',
     },
   });
 }

@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dolmen-mall-retail-desk",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "dolmen-mall-retail-desk"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  // Preserve dashboard-configured plaintext runtime variables across subsequent
+  // Wrangler deployments (encrypted Workers Secrets are always preserved).
+  "keep_vars": true,
+  // Non-secret public runtime defaults ONLY.
+  // NEVER place SUPABASE_SERVICE_ROLE_KEY, CNIC_ENCRYPTION_KEY, or APP_HMAC_SECRET here.
+  // Configure NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, and NEXT_PUBLIC_APP_URL
+  // as Build & Runtime variables in Cloudflare Workers, and configure server-only secrets
+  // via `wrangler secret put` or Cloudflare Dashboard -> Worker -> Settings -> Variables and Secrets.
+  "vars": {
+    "NEXT_PUBLIC_DEMO_MODE": "false",
+    "NEXT_PUBLIC_BRAND_NAME": "Retail Desk",
+    "NEXT_PUBLIC_LOCATION_NAME": "Dolmen Mall Lahore",
+    "NEXT_PUBLIC_CAMPAIGN_LABEL": "Retail campaign",
+    "NEXT_PUBLIC_VENDOR_NAME": "BranHox Private Limited"
+  }
+}
