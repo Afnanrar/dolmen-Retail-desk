@@ -18,13 +18,13 @@ const config: ExpoConfig = {
   owner: 'branhox-private-limited',
   slug: 'retail-desk',
   scheme: 'retaildesk',
-  version: '1.0.1',
+  version: '1.0.2',
   orientation: 'default',
   userInterfaceStyle: 'light',
   icon: './assets/icon.png',
   android: {
     package: 'com.branhox.retaildesk',
-    versionCode: 2,
+    versionCode: 3,
     allowBackup: false,
     softwareKeyboardLayoutMode: 'resize',
     adaptiveIcon: {

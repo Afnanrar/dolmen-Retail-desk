@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { usePreventScreenCapture } from 'expo-screen-capture';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FileText, Home, MapPin, Plus, User } from 'lucide-react-native';
 import { BrandMark } from '@/components/BrandMark';
@@ -57,15 +56,15 @@ const NAV_ITEMS: Array<{
  * - Phones (<720dp): Top header bar + full content + native bottom navigation bar.
  * - Tablets (>=720dp): Deep navy left navigation rail/sidebar + crisp top bar +
  *   constrained max-width content canvas (no stretched phone UI).
- * - Screen capture & Android Recents preview protection active on all BA screens.
+ * - Standard Android screen capture and screen recording remain permitted per
+ *   Owner-approved production policy while server-side encryption, masking,
+ *   SecureStore sessions, and post-submission draft cleanup remain enforced.
  */
 export function AdaptiveBaShell({
   activeTab,
   showNav = true,
   children,
 }: AdaptiveBaShellProps) {
-  usePreventScreenCapture();
-
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { staff } = useAuth();

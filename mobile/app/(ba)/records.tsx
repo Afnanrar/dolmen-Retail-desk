@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -88,6 +89,7 @@ export default function MyRegistrationsScreen() {
   );
 
   function handleSelectRecord(record: RegistrationRecord) {
+    Keyboard.dismiss();
     if (layout.useMasterDetailRecords) {
       setActiveId(record.id);
       return;
@@ -227,6 +229,8 @@ export default function MyRegistrationsScreen() {
         ListEmptyComponent={listEmpty}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -254,6 +258,7 @@ export default function MyRegistrationsScreen() {
             <ScrollView
               style={styles.detailCol}
               contentContainerStyle={styles.detailColContent}
+              keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
               {activeRecord ? (

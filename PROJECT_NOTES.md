@@ -161,3 +161,25 @@
   - Complete 25-test acceptance suite (**19/19 smartphone + 6/6 10-inch tablet**) PASSED, including `FLAG_SECURE` enforcement, both landscape rotation directions (`rot 1` & `rot 3`), draft preservation on `409` duplicate invoice failure, Hardware Back -> Dashboard with 0 residual PII, live Admin deactivation/password reset invalidation, Admin web dashboard & CSV export sync, and `logcat` audit (`0` crashes, `0` ANRs, `0` PII leaks, `0` React Navigation warnings).
   - **20/20** consecutive repeated registration stress test (**10/10 smartphone + 10/10 10-inch tablet** across portrait & landscape orientations) confirmed `Registration saved` + `REG-XXXX` on 20/20 runs.
   - Note: Testing on Android 14/15 emulator system images was blocked by host free disk space (`~3.4 GB` free on `/System/Volumes/Data`); physical Android smartphone & 10-inch tablet field testing (including gesture navigation & Android 14/15) remains recommended prior to full mall rollout.
+
+---
+
+## 10. Production Release `v1.0.2` (`versionCode: 3`) — Screen-Capture Policy & Search UX Polish
+
+- **Owner-Approved Screen-Capture Policy (Permanent Production Requirement):**
+  - Permanently removed `expo-screen-capture`, `usePreventScreenCapture()`, and `FLAG_SECURE` enforcement from `mobile/src/components/AdaptiveBaShell.tsx` and uninstalled `expo-screen-capture` from `mobile/package.json` / `mobile/package-lock.json` (`android.permission.DETECT_SCREEN_CAPTURE` confirmed absent in compiled APK).
+  - Standard Android screenshots, screen recording, and screen sharing are now permitted across all authenticated BA screens.
+  - Updated `mobile/app/(ba)/profile.tsx` device security summary so copy accurately reflects active controls without stale screen-capture blocking language.
+  - All other security controls remain strictly enforced: server-side AES-256-GCM CNIC encryption and UI masking (`•••••-•••••••-X`), Android Keystore `SecureStore` session chunking, BA-only Bearer auth, RLS & own-record isolation, instant session revocation, post-submission draft/form wipe, `android:allowBackup="false"`, and zero server secrets in the APK.
+- **Search Keyboard Single-Tap UX Fix (`mobile/app/(ba)/records.tsx`):**
+  - Added `keyboardShouldPersistTaps="handled"` and `keyboardDismissMode="on-drag"` to `<FlatList>` (and `keyboardShouldPersistTaps="handled"` to the tablet Master-Detail `<ScrollView>`) plus `Keyboard.dismiss()` inside `handleSelectRecord()`. Tapping a filtered registration while the soft keyboard is open now opens Registration Detail (smartphone) or switches the active Master-Detail pane (tablet) immediately on the first tap.
+- **Signed Release APK (`v1.0.2`, `versionCode: 3`):**
+  - **EAS Build ID:** `93ae1f9e-23c2-4f16-8f64-a603ecc5ae77`
+  - **Artifact URL:** `https://expo.dev/artifacts/eas/2Kc7noPYhClOUar-B4ffHTagk8t3Hg1Ipc0mwFBYK4o.apk`
+  - **Local File (git-ignored):** `mobile/RetailDesk-v1.0.2.apk` (`102,919,305 bytes` / `98.15 MB`, SHA-256 `14f81513d2608af178c7861e281c637bebde21aa3ae05bf357f57ffdb251198c`)
+  - **Signing Verification:** `apksigner verify` PASSED (APK Signature Scheme v2, RSA 2048-bit, identical certificate SHA-256 `02fabdc7d5f866a035ae339d5e93b93b6cc36dfd9b529467a4da5b6b6b43113f` as `v1.0.0` & `v1.0.1`).
+  - **Secret & Permission Audit:** `1,275` ZIP entries scanned — **0** server secrets; `DETECT_SCREEN_CAPTURE` cleanly removed.
+- **Autonomous Emulator Acceptance Verification (`v1.0.2`, Android 9 API 28):**
+  - In-place `v1.0.1 -> v1.0.2` upgrade (`adb install -r`) PASSED on both Smartphone and 10-inch Tablet.
+  - Complete **25/25** acceptance suite (**19/19 smartphone + 6/6 10-inch tablet**) PASSED, including zero `FLAG_SECURE`, verified non-black native PNG screenshots across all authenticated BA screens (17 captures total), verified zero-black-frame portrait & landscape `adb emu screenrecord` videos on both devices, single-tap search result opening with keyboard open (`mInputShown=true` verified) on both smartphone and tablet Master-Detail, all 3 Phase 8 bug fixes preserved, `0` crashes/ANRs/PII leaks in `logcat`, and clean targeted production cleanup.
+  - Unexecuted scope: Android 14/15 emulator system image remains blocked by host free disk space (`~1.4 GB` free), and guest-side `adb shell screenrecord` returns Android 9 arm64 AOSP `OMX err=-38` globally across all apps (verified via host-accelerated `adb emu screenrecord` instead; physical Android device & Android 13/14/15 `adb shell screenrecord` / Quick Settings screen recorder check remains recommended).

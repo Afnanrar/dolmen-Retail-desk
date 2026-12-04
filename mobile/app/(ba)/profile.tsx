@@ -65,7 +65,7 @@ export default function StaffProfileScreen() {
   const securityItems = [
     'Session tokens encrypted in Android Keystore (Expo SecureStore).',
     'Zero local storage of customer CNIC, email, or offline registration queues.',
-    'Screen-capture and app-switcher preview protection active across all BA screens.',
+    'Customer CNICs remain encrypted on the server and masked across all BA views.',
     'Signing out revokes your active session on the server immediately.',
   ];
 

@@ -4,7 +4,7 @@ Native React Native / Expo Android smartphone and tablet application for Brand A
 
 - **App Display Name:** `Retail Desk`
 - **Android Application ID:** `com.branhox.retaildesk`
-- **Version:** `1.0.1` (`versionCode: 2`)
+- **Version:** `1.0.2` (`versionCode: 3`)
 - **Expo Project:** `@branhox-private-limited/retail-desk` (`2455fa6c-6a29-4d08-bf4b-d2e18cc1ce82`)
 - **Backend API:** `https://dolmen-retail-desk.branhox.workers.dev` (reuses the live Next.js + Cloudflare Workers backend and Supabase project `Dolman`)
 - **Role Scope:** Strictly **Active Brand Ambassadors only** (`role = 'ba'`). Administrators continue using the web Admin dashboard; Admin accounts are rejected (`403`) on mobile API endpoints.
@@ -19,7 +19,7 @@ Native React Native / Expo Android smartphone and tablet application for Brand A
 - **Forms & Validation:** `react-hook-form`, `@hookform/resolvers`, `zod` matching exact finalized production business rules.
 - **Icons:** Native vector icons via `lucide-react-native` + `react-native-svg`.
 - **Encrypted Token Storage:** `expo-secure-store` (Android Keystore) via `ChunkedSecureStoreAdapter` (`mobile/src/lib/secure-storage.ts`) which transparently splits Supabase JWT sessions safely below Android Keystore's 2,048-byte limit without ever falling back to plaintext AsyncStorage.
-- **Screen Privacy:** `expo-screen-capture` (`usePreventScreenCapture()`) enabled on all authenticated BA screens to block screenshots and Android Recents preview leaks.
+- **Screen Capture Policy (Owner-Approved):** Standard Android screenshots, screen recording, and screen sharing are permanently permitted across the application (`FLAG_SECURE` and `expo-screen-capture` are not enforced). All customer CNIC values remain masked (`•••••-•••••••-X`) in the UI and encrypted server-side.
 - **Connectivity Detection:** `@react-native-community/netinfo` for real-time offline warnings and blocking unverified offline submissions.
 
 ---
@@ -32,7 +32,7 @@ Native React Native / Expo Android smartphone and tablet application for Brand A
 4. **Customer Registration Form — Step 1 of 2** (`app/(ba)/register.tsx`) — Live Pakistani CNIC formatter (`00000-0000000-0`), mandatory manual coupon entry (duplicates permitted), comma-separated invoices (globally unique), PKR shopping worth, mandatory consent checkbox, adaptive 2-column layout on tablets (`>=680dp`).
 5. **Registration Review — Step 2 of 2** (`app/(ba)/review.tsx`) — Masked CNIC (`•••••-•••••••-X`), normalized coupon & invoices, offline block, synchronous double-tap lock, retry-safe `idempotencyKey` reuse, authoritative server persistence, and atomic complete-state stack reset (`[index, success]`) preventing confirmation race conditions.
 6. **Registration Success Confirmation** (`app/(ba)/success.tsx`) — Authoritative `REG-XXXX` reference, `Submitted` pill, PKT timestamp, hardware back reset to Dashboard (`[index]`), and immediate wipe of both `RegistrationDraftContext` and `react-hook-form` inputs so previous customer plaintext PII can never reappear.
-7. **My Registrations with Search** (`app/(ba)/records.tsx`) — Debounced server search (name, coupon, `REG-XXXX`, invoice), pull-to-refresh, BA own-record isolation, tablet Master-Detail split view (`>=840dp`).
+7. **My Registrations with Search** (`app/(ba)/records.tsx`) — Debounced server search (name, coupon, `REG-XXXX`, invoice) with single-tap result selection while the keyboard is open (`keyboardShouldPersistTaps="handled"`), pull-to-refresh, BA own-record isolation, tablet Master-Detail split view (`>=840dp`).
 8. **Registration Details (Read-Only)** (`app/(ba)/record-detail.tsx`, `src/components/RegistrationDetailCard.tsx`) — Masked CNIC, zero edit/delete controls, immutable notice.
 9. **Staff Profile** (`app/(ba)/profile.tsx`) — BA identity card, assigned location (`Dolmen Mall Lahore`), access scope (`Own submissions only`), device security summary, app version.
 10. **Secure Logout** (`app/(ba)/profile.tsx`) — Confirmation modal triggering server-side `POST /api/auth/logout` (`revoke_staff_sessions`), full SecureStore chunk wipe, and in-memory draft purge.
@@ -59,7 +59,7 @@ Evaluated via `computeResponsiveLayout(width, height)` (`mobile/src/hooks/useRes
 - **Admin Endpoints Remain Cookie-Only:** `/api/admin/*` NEVER accepts Bearer tokens. Admin accounts receive `403` on mobile routes.
 - **Zero Server Secrets in Mobile Bundle:** Only public `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_SUPABASE_URL`, and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are configured. `SUPABASE_SERVICE_ROLE_KEY`, `CNIC_ENCRYPTION_KEY`, and `APP_HMAC_SECRET` never touch `mobile/`.
 - **Zero Persistent Customer PII on Device:** Registration drafts exist strictly in React memory (`RegistrationDraftContext`) and are wiped immediately on submission, logout, or session expiry. No SQLite, AsyncStorage, or offline submission queues exist.
-- **Android Hardening:** `android:allowBackup="false"`, minimal permissions (`INTERNET`, `ACCESS_NETWORK_STATE`), camera/location/microphone/storage permissions stripped via `tools:node="remove"`, `FLAG_SECURE` screen-capture protection via `expo-screen-capture`, HTTPS-only enforcement in production builds.
+- **Android Hardening:** `android:allowBackup="false"`, minimal permissions (`INTERNET`, `ACCESS_NETWORK_STATE`), camera/location/microphone/storage permissions stripped via `tools:node="remove"`, HTTPS-only enforcement in production builds. Per Owner-approved production policy (`v1.0.2+`), application-level `FLAG_SECURE` / screen-capture blocking is not enforced so standard Android screenshots, recording, and screen sharing remain available.
 
 ---
 
