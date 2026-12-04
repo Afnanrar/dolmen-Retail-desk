@@ -6,9 +6,19 @@ import React, {
   useState,
 } from 'react';
 import * as Crypto from 'expo-crypto';
+import {
+  transitionClearAllSensitive,
+  transitionMarkSubmitted,
+  transitionSetDraft,
+  transitionStartNewRegistration,
+  type RegistrationFlowPhase,
+  type RegistrationFlowState,
+} from '@/lib/registration-flow';
 import type { RegistrationDraft, RegistrationRecord } from '@/types/domain';
 
 interface RegistrationDraftContextValue {
+  phase: RegistrationFlowPhase;
+  formVersion: number;
   draft: RegistrationDraft | null;
   idempotencyKey: string;
   savedRecord: RegistrationRecord | null;
@@ -38,48 +48,50 @@ export function RegistrationDraftProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [draft, setDraftState] = useState<RegistrationDraft | null>(null);
-  const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
-    newIdempotencyKey()
-  );
-  const [savedRecord, setSavedRecord] = useState<RegistrationRecord | null>(
-    null
-  );
-  const [selectedRecord, setSelectedRecord] =
-    useState<RegistrationRecord | null>(null);
+  const [flow, setFlow] = useState<RegistrationFlowState>(() => ({
+    phase: 'editing',
+    formVersion: 1,
+    draft: null,
+    savedRecord: null,
+    selectedRecord: null,
+    idempotencyKey: newIdempotencyKey(),
+  }));
 
   const setDraft = useCallback((nextDraft: RegistrationDraft) => {
-    setDraftState(nextDraft);
+    setFlow((prev) => transitionSetDraft(prev, nextDraft));
   }, []);
 
   const setSavedRecordAndClearDraft = useCallback(
     (record: RegistrationRecord) => {
-      setSavedRecord(record);
-      // Immediately clear plaintext CNIC and sensitive form inputs from memory
-      setDraftState(null);
+      // Atomically store authoritative record, wipe plaintext draft, mark submitted,
+      // and bump formVersion so any form state resets cleanly.
+      setFlow((prev) => transitionMarkSubmitted(prev, record));
     },
     []
   );
 
   const startNewRegistration = useCallback(() => {
-    setDraftState(null);
-    setSavedRecord(null);
-    setIdempotencyKey(newIdempotencyKey());
+    setFlow((prev) =>
+      transitionStartNewRegistration(prev, newIdempotencyKey())
+    );
+  }, []);
+
+  const setSelectedRecord = useCallback((record: RegistrationRecord | null) => {
+    setFlow((prev) => ({ ...prev, selectedRecord: record }));
   }, []);
 
   const clearAllSensitiveState = useCallback(() => {
-    setDraftState(null);
-    setSavedRecord(null);
-    setSelectedRecord(null);
-    setIdempotencyKey(newIdempotencyKey());
+    setFlow((prev) => transitionClearAllSensitive(prev, newIdempotencyKey()));
   }, []);
 
   const value = useMemo<RegistrationDraftContextValue>(
     () => ({
-      draft,
-      idempotencyKey,
-      savedRecord,
-      selectedRecord,
+      phase: flow.phase,
+      formVersion: flow.formVersion,
+      draft: flow.draft,
+      idempotencyKey: flow.idempotencyKey,
+      savedRecord: flow.savedRecord,
+      selectedRecord: flow.selectedRecord,
       setDraft,
       setSavedRecordAndClearDraft,
       startNewRegistration,
@@ -87,13 +99,11 @@ export function RegistrationDraftProvider({
       clearAllSensitiveState,
     }),
     [
-      draft,
-      idempotencyKey,
-      savedRecord,
-      selectedRecord,
+      flow,
       setDraft,
       setSavedRecordAndClearDraft,
       startNewRegistration,
+      setSelectedRecord,
       clearAllSensitiveState,
     ]
   );

@@ -1,0 +1,66 @@
+# Root .easignore for EAS Cloud Builds run from mobile/
+# Uses leading '/' anchors so ONLY root web/backend files are excluded while
+# keeping mobile/src/, mobile/package.json, mobile/package-lock.json, and
+# mobile/tsconfig.json intact.
+
+# Environment & secret files anywhere in repo
+.env
+.env.*
+**/.env
+**/.env.*
+!mobile/.env.example
+.dev.vars
+.dev.vars.*
+**/.dev.vars
+**/.dev.vars.*
+
+# Signing keystores, credentials & build binaries anywhere in repo
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+*.apk
+*.aab
+**/key.properties
+**/credentials.json
+**/google-services.json
+.DS_Store
+**/.DS_Store
+
+# Root web / Next.js / Cloudflare / Supabase / tooling files (anchored to repo root)
+/node_modules/
+/.next/
+/.open-next/
+/.wrangler/
+/.kilo/
+/out/
+/src/
+/public/
+/scripts/
+/supabase/
+/tests/
+/*.pdf
+/*.html
+/next.config.ts
+/next-env.d.ts
+/open-next.config.ts
+/wrangler.jsonc
+/eslint.config.mjs
+/postcss.config.mjs
+/tsconfig.json
+/tsconfig.tsbuildinfo
+/vitest.config.ts
+/package.json
+/package-lock.json
+/README.md
+/PROJECT_NOTES.md
+
+# Mobile local caches & build outputs
+/mobile/node_modules/
+/mobile/.expo/
+/mobile/dist/
+/mobile/android/
+/mobile/ios/
+/mobile/tests/
+/mobile/vitest.config.ts
+/mobile/README.md

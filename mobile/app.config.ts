@@ -15,15 +15,16 @@ const VENDOR_NAME =
 
 const config: ExpoConfig = {
   name: APP_DISPLAY_NAME,
-  slug: 'dolmen-retail-desk',
+  owner: 'branhox-private-limited',
+  slug: 'retail-desk',
   scheme: 'retaildesk',
-  version: '1.0.0',
+  version: '1.0.1',
   orientation: 'default',
   userInterfaceStyle: 'light',
   icon: './assets/icon.png',
   android: {
     package: 'com.branhox.retaildesk',
-    versionCode: 1,
+    versionCode: 2,
     allowBackup: false,
     softwareKeyboardLayoutMode: 'resize',
     adaptiveIcon: {
@@ -72,6 +73,9 @@ const config: ExpoConfig = {
   // NEVER place SUPABASE_SERVICE_ROLE_KEY, CNIC_ENCRYPTION_KEY, APP_HMAC_SECRET,
   // SUPABASE_DB_PASSWORD, or SUPABASE_ACCESS_TOKEN in mobile config.
   extra: {
+    eas: {
+      projectId: '2455fa6c-6a29-4d08-bf4b-d2e18cc1ce82',
+    },
     apiBaseUrl: API_BASE_URL,
     supabaseUrl: SUPABASE_URL,
     supabaseAnonKey: SUPABASE_ANON_KEY,

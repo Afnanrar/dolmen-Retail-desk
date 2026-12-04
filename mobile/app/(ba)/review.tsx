@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import {
   AlertCircle,
   ArrowLeft,
@@ -23,6 +23,11 @@ import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { MobileApiError, mobileApi } from '@/lib/api';
 import { formatPkr } from '@/lib/format';
 import {
+  buildBaStackResetState,
+  getReviewScreenGuardRedirect,
+  type StackNavigationStateLike,
+} from '@/lib/registration-flow';
+import {
   maskCnic,
   normalizeCoupon,
   parseAndNormalizeInvoices,
@@ -31,9 +36,15 @@ import { colors, radius } from '@/theme/tokens';
 
 export default function RegistrationReviewScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const { staff } = useAuth();
-  const { draft, idempotencyKey, setSavedRecordAndClearDraft } =
-    useRegistrationDraft();
+  const {
+    draft,
+    phase,
+    savedRecord,
+    idempotencyKey,
+    setSavedRecordAndClearDraft,
+  } = useRegistrationDraft();
   const { isOffline } = useNetworkStatus();
   const layout = useResponsiveLayout();
 
@@ -41,12 +52,37 @@ export default function RegistrationReviewScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [canRetrySameKey, setCanRetrySameKey] = useState(false);
   const submitLockRef = useRef(false);
+  const navigatedToSuccessRef = useRef(false);
+
+  function navigateToSuccessAtomically() {
+    const resetState = buildBaStackResetState(
+      navigation.getState() as unknown as StackNavigationStateLike,
+      'success'
+    );
+    if (resetState) {
+      navigation.reset(resetState as never);
+    } else {
+      if (router.canDismiss()) {
+        router.dismissAll();
+      }
+      router.push('/(ba)/success');
+    }
+  }
 
   useEffect(() => {
-    if (!draft) {
+    const redirectTarget = getReviewScreenGuardRedirect({
+      draft,
+      phase,
+      savedRecord,
+      hasNavigatedToSuccess: navigatedToSuccessRef.current,
+    });
+    if (redirectTarget === '/(ba)/register') {
       router.replace('/(ba)/register');
+    } else if (redirectTarget === '/(ba)/success') {
+      navigatedToSuccessRef.current = true;
+      navigateToSuccessAtomically();
     }
-  }, [draft, router]);
+  }, [draft, phase, savedRecord, router, navigation]);
 
   if (!draft) {
     return null;
@@ -76,9 +112,13 @@ export default function RegistrationReviewScreen() {
         idempotencyKey,
         draft
       );
-      // Authoritative persistence confirmed: wipe plaintext CNIC and draft immediately
+      // Authoritative persistence confirmed: mark navigation intent BEFORE clearing
+      // draft so the !draft guard can never race and bounce back to /(ba)/register,
+      // then atomically reset the (ba) stack to [index, success] so register.tsx
+      // and review.tsx are completely unmounted and Hardware Back lands on Dashboard.
+      navigatedToSuccessRef.current = true;
       setSavedRecordAndClearDraft(response.record);
-      router.replace('/(ba)/success');
+      navigateToSuccessAtomically();
     } catch (err) {
       if (err instanceof MobileApiError) {
         if (err.kind === 'UNAUTHORIZED') {

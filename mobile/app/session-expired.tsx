@@ -24,6 +24,8 @@ export default function SessionExpiredScreen() {
         {
           paddingTop: Math.max(24, insets.top + 16),
           paddingBottom: Math.max(24, insets.bottom + 16),
+          paddingLeft: 20 + insets.left,
+          paddingRight: 20 + insets.right,
         },
       ]}
     >

@@ -4,7 +4,8 @@ Native React Native / Expo Android smartphone and tablet application for Brand A
 
 - **App Display Name:** `Retail Desk`
 - **Android Application ID:** `com.branhox.retaildesk`
-- **Version:** `1.0.0` (`versionCode: 1`)
+- **Version:** `1.0.1` (`versionCode: 2`)
+- **Expo Project:** `@branhox-private-limited/retail-desk` (`2455fa6c-6a29-4d08-bf4b-d2e18cc1ce82`)
 - **Backend API:** `https://dolmen-retail-desk.branhox.workers.dev` (reuses the live Next.js + Cloudflare Workers backend and Supabase project `Dolman`)
 - **Role Scope:** Strictly **Active Brand Ambassadors only** (`role = 'ba'`). Administrators continue using the web Admin dashboard; Admin accounts are rejected (`403`) on mobile API endpoints.
 
@@ -29,8 +30,8 @@ Native React Native / Expo Android smartphone and tablet application for Brand A
 2. **Secure BA Login** (`app/login.tsx`) — Responsive phone/tablet split layout, password visibility toggle, forgot-password admin guidance modal, BA-only enforcement.
 3. **BA Dashboard** (`app/(ba)/index.tsx`) — Today's Shopping Worth navy hero card, `Registrations` and `Coupons Recorded` (total entries) KPIs, primary `New customer registration` CTA, `Recent activity` list, pull-to-refresh.
 4. **Customer Registration Form — Step 1 of 2** (`app/(ba)/register.tsx`) — Live Pakistani CNIC formatter (`00000-0000000-0`), mandatory manual coupon entry (duplicates permitted), comma-separated invoices (globally unique), PKR shopping worth, mandatory consent checkbox, adaptive 2-column layout on tablets (`>=680dp`).
-5. **Registration Review — Step 2 of 2** (`app/(ba)/review.tsx`) — Masked CNIC (`•••••-•••••••-X`), normalized coupon & invoices, offline block, synchronous double-tap lock, retry-safe `idempotencyKey` reuse, authoritative server persistence before success.
-6. **Registration Success Confirmation** (`app/(ba)/success.tsx`) — Authoritative `REG-XXXX` reference, `Submitted` pill, PKT timestamp, hardware back override preventing return to stale review, immediate plaintext draft wipe.
+5. **Registration Review — Step 2 of 2** (`app/(ba)/review.tsx`) — Masked CNIC (`•••••-•••••••-X`), normalized coupon & invoices, offline block, synchronous double-tap lock, retry-safe `idempotencyKey` reuse, authoritative server persistence, and atomic complete-state stack reset (`[index, success]`) preventing confirmation race conditions.
+6. **Registration Success Confirmation** (`app/(ba)/success.tsx`) — Authoritative `REG-XXXX` reference, `Submitted` pill, PKT timestamp, hardware back reset to Dashboard (`[index]`), and immediate wipe of both `RegistrationDraftContext` and `react-hook-form` inputs so previous customer plaintext PII can never reappear.
 7. **My Registrations with Search** (`app/(ba)/records.tsx`) — Debounced server search (name, coupon, `REG-XXXX`, invoice), pull-to-refresh, BA own-record isolation, tablet Master-Detail split view (`>=840dp`).
 8. **Registration Details (Read-Only)** (`app/(ba)/record-detail.tsx`, `src/components/RegistrationDetailCard.tsx`) — Masked CNIC, zero edit/delete controls, immutable notice.
 9. **Staff Profile** (`app/(ba)/profile.tsx`) — BA identity card, assigned location (`Dolmen Mall Lahore`), access scope (`Own submissions only`), device security summary, app version.

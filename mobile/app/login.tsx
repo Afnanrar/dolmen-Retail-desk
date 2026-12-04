@@ -30,6 +30,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { MobileApiError } from '@/lib/api';
+import { computeSafeHorizontalPadding } from '@/lib/registration-flow';
 import { loginSchema, type LoginFormValues } from '@/lib/validation';
 import { colors, radius } from '@/theme/tokens';
 
@@ -237,6 +238,12 @@ export default function LoginScreen() {
     </View>
   );
 
+  const horizontalSafePadding = computeSafeHorizontalPadding(
+    isWideTabletLogin ? 32 : 24,
+    insets.left,
+    insets.right
+  );
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <NetworkBanner visible={isOffline} onRetry={recheck} />
@@ -250,7 +257,8 @@ export default function LoginScreen() {
             styles.scrollContent,
             {
               paddingBottom: Math.max(24, insets.bottom + 16),
-              paddingHorizontal: isWideTabletLogin ? 32 : 24,
+              paddingLeft: horizontalSafePadding.paddingLeft,
+              paddingRight: horizontalSafePadding.paddingRight,
             },
           ]}
           keyboardShouldPersistTaps="handled"

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BackHandler,
   Pressable,
@@ -7,47 +7,82 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { CheckCircle2, Home, Plus } from 'lucide-react-native';
 import { AdaptiveBaShell } from '@/components/AdaptiveBaShell';
 import { StatusPill } from '@/components/StatusPill';
 import { useRegistrationDraft } from '@/context/RegistrationDraftContext';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 import { formatKarachiDateTime, formatPkr } from '@/lib/format';
+import {
+  buildBaStackResetState,
+  type StackNavigationStateLike,
+} from '@/lib/registration-flow';
 import { colors, radius } from '@/theme/tokens';
 
 export default function RegistrationSuccessScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
   const { savedRecord, startNewRegistration } = useRegistrationDraft();
   const layout = useResponsiveLayout();
+  const exitingRef = useRef(false);
+
+  function resetBaStackTo(target: 'index' | 'register') {
+    const resetState = buildBaStackResetState(
+      navigation.getState() as unknown as StackNavigationStateLike,
+      target
+    );
+    if (resetState) {
+      navigation.reset(resetState as never);
+    } else if (target === 'index') {
+      router.dismissTo('/(ba)');
+    } else {
+      router.replace('/(ba)/register');
+    }
+  }
 
   useEffect(() => {
-    if (!savedRecord) {
+    if (!savedRecord && !exitingRef.current) {
       router.replace('/(ba)');
       return;
     }
 
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      exitingRef.current = true;
       startNewRegistration();
-      router.replace('/(ba)');
+      resetBaStackTo('index');
       return true;
     });
 
-    return () => sub.remove();
-  }, [savedRecord, router, startNewRegistration]);
+    return () => {
+      sub.remove();
+    };
+  }, [savedRecord, router, navigation, startNewRegistration]);
+
+  // If the native stack pops this screen directly (e.g. system back gesture),
+  // guarantee savedRecord and idempotencyKey are reset cleanly on unmount.
+  useEffect(() => {
+    return () => {
+      if (!exitingRef.current) {
+        startNewRegistration();
+      }
+    };
+  }, [startNewRegistration]);
 
   if (!savedRecord) {
     return null;
   }
 
   function handleNextCustomer() {
+    exitingRef.current = true;
     startNewRegistration();
-    router.replace('/(ba)/register');
+    resetBaStackTo('register');
   }
 
   function handleBackToDashboard() {
+    exitingRef.current = true;
     startNewRegistration();
-    router.replace('/(ba)');
+    resetBaStackTo('index');
   }
 
   const rows: Array<{ label: string; value: string; mono?: boolean }> = [

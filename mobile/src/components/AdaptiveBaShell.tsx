@@ -219,8 +219,17 @@ export function AdaptiveBaShell({
   }
 
   // Smartphone Layout: Sticky White Top Bar + Scrollable Body + Native Bottom Navigation
+  // Respects horizontal safe-area insets in both landscape orientations (3-button nav & cutouts).
   return (
-    <View style={styles.phoneRoot}>
+    <View
+      style={[
+        styles.phoneRoot,
+        {
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        },
+      ]}
+    >
       <View
         style={[
           styles.phoneHeader,

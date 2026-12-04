@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -16,6 +16,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react-native';
 import { AdaptiveBaShell } from '@/components/AdaptiveBaShell';
 import { useRegistrationDraft } from '@/context/RegistrationDraftContext';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
+import { buildRegistrationFormDefaults } from '@/lib/registration-flow';
 import {
   formatCnicInput,
   normalizeCoupon,
@@ -27,29 +28,31 @@ import { colors, radius } from '@/theme/tokens';
 
 export default function CustomerRegistrationScreen() {
   const router = useRouter();
-  const { draft, setDraft, startNewRegistration } = useRegistrationDraft();
+  const { draft, formVersion, setDraft, startNewRegistration } =
+    useRegistrationDraft();
   const layout = useResponsiveLayout();
 
   const {
     control,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<RegistrationFormValues, unknown, ParsedRegistrationForm>({
     resolver: zodResolver(registrationFormSchema),
-    defaultValues: {
-      customerName: draft?.customerName ?? '',
-      cnic: draft?.cnic ?? '',
-      email: draft?.email ?? '',
-      couponNo: draft?.couponNo ?? '',
-      shoppingWorthPkr:
-        draft && Number.isFinite(draft.shoppingWorthPkr)
-          ? String(draft.shoppingWorthPkr)
-          : '',
-      invoicesInput: draft?.invoicesInput ?? '',
-      consentConfirmed: draft?.consentConfirmed ?? false,
-    },
+    defaultValues: buildRegistrationFormDefaults(draft),
     mode: 'onTouched',
   });
+
+  // Defense-in-depth privacy reset: whenever a submission completes, a new
+  // registration starts, or sensitive state is cleared (formVersion bumps and
+  // draft becomes null), wipe local react-hook-form inputs immediately.
+  // Draft inputs are preserved whenever returning intentionally from Review
+  // before submission or after a failed submission (draft remains non-null).
+  useEffect(() => {
+    if (!draft) {
+      reset(buildRegistrationFormDefaults(null));
+    }
+  }, [draft, formVersion, reset]);
 
   function handleCancel() {
     startNewRegistration();

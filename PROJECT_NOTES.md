@@ -117,4 +117,47 @@
   - Live Supabase E2E (`xlvbpiapoewmfhmimqkx`): **24/24** Phase 6 Mobile Bearer-Token E2E & security checks passed (`scripts/e2e-mobile-bearer-verify.mjs`) AND **91/91** full Web & Supabase regression checks passed (`scripts/e2e-supabase-verify.mjs`), with verified cleanup (`0` synthetic rows; permanent Admin `AD-01` and `admin_password_set_cli` audit log untouched).
   - Comprehensive secrets scan: **0 secret hits** across **351 scanned files** (including `mobile/dist/` Hermes bundle and `.open-next/`).
   - Mobile production `npm audit --omit=dev`: 3 moderate advisories in build-time `@expo/fingerprint -> minimatch` (zero runtime exposure in the Android app; fix requires breaking downgrade to Expo 52).
-- **APK Compilation & Emulator Blockers on Current Host:** Current macOS machine has no Java JDK (`java`), no Android SDK (`ANDROID_HOME`), no `adb`/Android Emulator/AVDs, no Gradle, no EAS CLI login, and no owner-provided Android release keystore. Build profiles (`mobile/eas.json` and `mobile/README.md`) are ready for one-command signed APK generation via EAS Build (`npx eas-cli login && npm run build:apk:eas`) or local Gradle on a JDK 17 + Android SDK machine once owner approves committing/deploying the Phase 6 backend Bearer-token changes.
+- **APK Compilation & Emulator Blockers on Current Host (Phase 6 baseline):** Resolved in Phases 7–9 below.
+
+---
+
+## 7. Phase 7: Expo EAS Integration, Cloudflare Runtime Secrets & Initial Release (`v1.0.0`)
+
+- **Expo Project Linked:** `@branhox-private-limited/retail-desk` (Project ID `2455fa6c-6a29-4d08-bf4b-d2e18cc1ce82`, Organization `branhox-private-limited`, Owner `odiwspakistan`).
+- **EAS Build Environment & Upload Hardening:**
+  - Configured `mobile/app.config.ts` (`owner`, `slug`, `extra.eas.projectId`) and `mobile/eas.json` (`"environment": "production"`, `buildType: "apk"`).
+  - Configured EAS `production` public variables (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`).
+  - Added root `.easignore` (anchored rules) verified via `eas build:inspect --stage archive` to exclude `.env*`, server code, `node_modules`, and build artifacts from EAS upload archives (`1.6 MB` clean upload).
+- **Cloudflare Runtime Secrets Resolved:** Bound `SUPABASE_SERVICE_ROLE_KEY`, `CNIC_ENCRYPTION_KEY`, and `APP_HMAC_SECRET` directly via `npx wrangler secret put` on production Worker `dolmen-retail-desk` (preserving exact encryption/HMAC keys). Live production verification passed `115/115` (`91/91` web + `24/24` mobile Bearer).
+- **Initial Signed APK (`v1.0.0`):** EAS Build `2ad5acef-e36a-4e9c-baad-d432f5f26dd0` (`versionCode: 1`, `Build Credentials HxPeLomx6j`, RSA 2048-bit cert SHA-256 `02fabdc7d5f866a035ae339d5e93b93b6cc36dfd9b529467a4da5b6b6b43113f`).
+
+---
+
+## 8. Phase 8: Autonomous Android APK Acceptance Audit (`v1.0.0`)
+
+- Installed OpenJDK 17, Android SDK (`platform-tools`, `build-tools 36.0.0`, `emulator 37.2.13.0`, `system-images;android-28;default;arm64-v8a`) on Apple Silicon (`arm64`) and tested the actual signed `RetailDesk-v1.0.0.apk` on both Android Smartphone (`1080×2400 @ 420dpi`) and 10-inch Tablet (`Nexus 10`, `2560×1600 @ 320dpi`) emulators against live production (`https://dolmen-retail-desk.branhox.workers.dev`).
+- Identified 3 defects on `v1.0.0`:
+  1. **Bug 1 (High — Hardware Back & Customer Privacy):** Pressing Android hardware Back on `RegistrationSuccessScreen` returned to a still-mounted `register.tsx` holding the previous customer's plaintext CNIC/name/email in `react-hook-form` local state.
+  2. **Bug 2 (High — Registration Confirmation Race):** Clearing `draft` in `review.tsx` before navigation settled allowed `useEffect(!draft -> router.replace('/(ba)/register'))` to race ahead of `/(ba)/success` and bounce the BA to a blank registration form.
+  3. **Bug 3 (Minor — Landscape Safe-Area):** Login screen `Staff portal` badge clipped slightly behind the right-side 3-button Android navigation bar in smartphone landscape.
+
+---
+
+## 9. Phase 9: Final Bug Fixes, Release Upgrade (`v1.0.1`) & Acceptance Verification
+
+- **Root-Cause Fixes Implemented:**
+  - Added pure state & navigation module `mobile/src/lib/registration-flow.ts` (`transitionSetDraft`, `transitionMarkSubmitted`, `transitionStartNewRegistration`, `transitionClearAllSensitive`, `buildRegistrationFormDefaults`, `getReviewScreenGuardRedirect`, `computeSafeHorizontalPadding`, and Expo Router 58 / React Navigation v7 complete-state `buildBaStackResetState`).
+  - **Bug 1 & Bug 2:** `RegistrationDraftContext` now tracks `phase: 'editing' | 'submitted'` and `formVersion`. On authoritative save, `review.tsx` sets `navigatedToSuccessRef.current = true`, atomically wipes `draft` and bumps `formVersion`, and dispatches a complete-state `navigation.reset` (`stale: false`, `key`, `routeNames`, `routeKeySeq`, preserving existing `index` key) transitioning `[index, register, review] -> [index, success]`. `register.tsx` resets `react-hook-form` whenever `!draft` or `formVersion` changes while preserving draft data on intentional `Edit details` return or failed submission (`409`/network error). `success.tsx` overrides hardware Back and action buttons to reset cleanly to `[index]` or `[index, register]`.
+  - **Bug 3:** Applied horizontal safe-area insets (`insets.left`, `insets.right`) via `computeSafeHorizontalPadding` across `login.tsx`, `session-expired.tsx`, and smartphone `AdaptiveBaShell.tsx`.
+- **Automated Regression Verification:** `mobile`: `npm run typecheck` (0 errors), `npm test` (**19/19** passed across 5 files including live `expo-router@58.0.34` `StackRouter` verification), `npm run export:android` (clean Hermes `.hbc`).
+- **Signed Release APK (`v1.0.1`, `versionCode: 2`):**
+  - **EAS Build ID:** `fffdf29f-9fe3-4da1-b569-f1595c4fe7a0`
+  - **Artifact URL:** `https://expo.dev/artifacts/eas/ay7DOmoNe-k2UpucvU1Nls_bYK84uzQ75_pqPShng5w.apk`
+  - **Local File (git-ignored):** `mobile/RetailDesk-v1.0.1.apk` (`102,923,373 bytes` / `98.16 MB`, SHA-256 `84718b7dd02634cb4a38f6ea6728535d87b9f9554e4fc4f9a50f391f0e8d6315`)
+  - **Signing Verification:** `apksigner verify` PASSED (APK Signature Scheme v2, RSA 2048-bit, identical certificate SHA-256 `02fabdc7d5f866a035ae339d5e93b93b6cc36dfd9b529467a4da5b6b6b43113f` as `v1.0.0`).
+  - **Secret Audit:** 1,275 ZIP entries scanned — **0** server-side secrets.
+- **Autonomous Emulator Acceptance Testing (`v1.0.1`, Android 9 API 28):**
+  - Verified clean in-place upgrade `v1.0.0 -> v1.0.1` (`adb install -r`) on both Smartphone and 10-inch Tablet.
+  - Complete 25-test acceptance suite (**19/19 smartphone + 6/6 10-inch tablet**) PASSED, including `FLAG_SECURE` enforcement, both landscape rotation directions (`rot 1` & `rot 3`), draft preservation on `409` duplicate invoice failure, Hardware Back -> Dashboard with 0 residual PII, live Admin deactivation/password reset invalidation, Admin web dashboard & CSV export sync, and `logcat` audit (`0` crashes, `0` ANRs, `0` PII leaks, `0` React Navigation warnings).
+  - **20/20** consecutive repeated registration stress test (**10/10 smartphone + 10/10 10-inch tablet** across portrait & landscape orientations) confirmed `Registration saved` + `REG-XXXX` on 20/20 runs.
+  - Note: Testing on Android 14/15 emulator system images was blocked by host free disk space (`~3.4 GB` free on `/System/Volumes/Data`); physical Android smartphone & 10-inch tablet field testing (including gesture navigation & Android 14/15) remains recommended prior to full mall rollout.
